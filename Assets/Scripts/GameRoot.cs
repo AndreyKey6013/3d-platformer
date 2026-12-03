@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
@@ -12,6 +13,7 @@ namespace Project
         [SerializeField] private CardInventoryView _cardInventoryView;
         [SerializeField] private CardPickupView[] _cardPickups = Array.Empty<CardPickupView>();
         [SerializeField] private RoomResetView _roomResetView;
+        [SerializeField] private RoomMenuView _roomMenuView;
 
         private ManageCardInventory _inventoryActions;
 
@@ -24,6 +26,22 @@ namespace Project
             Container.Bind<ManageCardInventory>().AsSingle();
             Container.Bind<ResetRoom>().AsSingle();
             Container.Bind<IInitializable>().FromInstance(this);
+
+            if (_roomMenuView != null)
+            {
+                var menuCommands = new Dictionary<RoomMenuAction, RoomMenuCommand>
+                {
+                    [RoomMenuAction.OpenPause] = new RoomMenuCommand(_roomMenuView.TogglePause),
+                    [RoomMenuAction.Continue] = new RoomMenuCommand(_roomMenuView.Resume),
+                    [RoomMenuAction.Restart] = new RoomMenuCommand(_roomMenuView.Restart),
+                    [RoomMenuAction.Exit] = new RoomMenuCommand(RoomMenuView.Exit)
+                };
+
+                Container.Bind<RoomMenuCommand>()
+                    .FromMethod(context => menuCommands[((RoomMenuButton)context.ObjectInstance).Action])
+                    .AsTransient()
+                    .WhenInjectedInto<RoomMenuButton>();
+            }
         }
 
         public void Initialize()

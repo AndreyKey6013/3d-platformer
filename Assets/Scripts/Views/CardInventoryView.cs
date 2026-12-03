@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Zenject;
@@ -13,11 +15,13 @@ namespace Project
         [SerializeField] private Text _cardSymbol;
         [SerializeField] private Text _selection;
 
+        private readonly List<RaycastResult> _pointerHits = new List<RaycastResult>();
         private ManageCardInventory _inventoryActions;
         private CardInventory _inventory;
         private InputAction _previousAction;
         private InputAction _nextAction;
         private InputAction _activateAction;
+        private InputDevice _activationDevice;
 
         [Inject]
         private void Construct(CardInventory inventory, ManageCardInventory inventoryActions)
@@ -44,6 +48,7 @@ namespace Project
             _previousAction = playerActions.FindAction("Previous", throwIfNotFound: true).Clone();
             _nextAction = playerActions.FindAction("Next", throwIfNotFound: true).Clone();
             _activateAction = playerActions.FindAction("Attack", throwIfNotFound: true).Clone();
+            _activateAction.performed += RecordActivationDevice;
 
             if (isActiveAndEnabled)
             {
@@ -53,7 +58,7 @@ namespace Project
 
         private void Update()
         {
-            if (_activateAction == null)
+            if (_activateAction == null || Time.timeScale <= 0f)
             {
                 return;
             }
@@ -65,10 +70,37 @@ namespace Project
                 _inventoryActions.ChangeSelection(next);
             }
 
-            if (_activateAction.WasPressedThisFrame())
+            if (_activateAction.WasPressedThisFrame() && !IsUiActivation())
             {
                 _inventoryActions.TryActivateSelected();
             }
+        }
+
+        private bool IsUiActivation()
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return false;
+            }
+
+            if (_activationDevice is Pointer pointer)
+            {
+                var eventData = new PointerEventData(eventSystem) { position = pointer.position.ReadValue() };
+                eventSystem.RaycastAll(eventData, _pointerHits);
+                bool hitUi = _pointerHits.Exists(hit => hit.module is GraphicRaycaster);
+                _pointerHits.Clear();
+                return hitUi;
+            }
+
+            GameObject selected = eventSystem.currentSelectedGameObject;
+            return _activationDevice is Keyboard && selected != null &&
+                selected.TryGetComponent(out Button button) && button.IsInteractable();
+        }
+
+        private void RecordActivationDevice(InputAction.CallbackContext context)
+        {
+            _activationDevice = context.control.device;
         }
 
         private void OnEnable()

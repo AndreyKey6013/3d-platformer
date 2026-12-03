@@ -58,7 +58,7 @@ namespace Project
 
         private void Update()
         {
-            if (_resetAction == null || _player == null)
+            if (_resetAction == null || _player == null || Time.timeScale <= 0f)
             {
                 return;
             }
@@ -84,7 +84,7 @@ namespace Project
             _resetAction?.Dispose();
         }
 
-        private void RestoreRoom()
+        internal void RestoreRoom()
         {
             _resetRoom.Execute();
             _player.Teleport(_spawnPoint.position, _spawnPoint.rotation);
