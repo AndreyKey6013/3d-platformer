@@ -8,6 +8,8 @@ namespace Project
         private readonly PlayerMovementState _state;
         private readonly PlayerMovementSettings _settings;
 
+        internal bool IsOverridingMovement => _state.ActiveMovementOverride != null;
+
         public MovePlayer(PlayerMovementState state, PlayerMovementSettings settings)
         {
             if (state == null)
