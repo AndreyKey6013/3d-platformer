@@ -11,6 +11,7 @@ namespace Project
         [SerializeField] private ThirdPersonCameraView _cameraView;
         [SerializeField] private CardInventoryView _cardInventoryView;
         [SerializeField] private CardPickupView[] _cardPickups = Array.Empty<CardPickupView>();
+        [SerializeField] private RoomResetView _roomResetView;
 
         private ManageCardInventory _inventoryActions;
 
@@ -21,14 +22,15 @@ namespace Project
             Container.Bind<MovePlayer>().AsSingle();
             Container.Bind<CardInventory>().AsSingle();
             Container.Bind<ManageCardInventory>().AsSingle();
+            Container.Bind<ResetRoom>().AsSingle();
             Container.Bind<IInitializable>().FromInstance(this);
         }
 
         public void Initialize()
         {
-            if (_playerMovementView == null || _cameraView == null || _cardInventoryView == null)
+            if (_playerMovementView == null || _cameraView == null || _cardInventoryView == null || _roomResetView == null)
             {
-                Debug.LogError("Assign the player movement view, third-person camera, and card inventory view in the Inspector.", this);
+                Debug.LogError("Assign the player, camera, inventory, and room reset views in the Inspector.", this);
                 return;
             }
 
@@ -52,6 +54,8 @@ namespace Project
 
                 pickup.Initialize(_playerMovementView);
             }
+
+            _roomResetView.Initialize(_playerMovementView, _cameraView, _cardPickups);
         }
 
         private void OnDestroy()

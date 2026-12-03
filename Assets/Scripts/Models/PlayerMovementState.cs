@@ -53,5 +53,14 @@ namespace Project
             _pendingLiftSpeed = null;
             return speed;
         }
+
+        internal void Reset()
+        {
+            HorizontalVelocity = Vector3.zero;
+            VerticalSpeed = 0f;
+            DashDirection = Vector3.zero;
+            DashTimeRemaining = 0f;
+            _pendingLiftSpeed = null;
+        }
     }
 }

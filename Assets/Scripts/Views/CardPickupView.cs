@@ -12,6 +12,8 @@ namespace Project
         private ManageCardInventory _inventoryActions;
         private PlayerMovementView _player;
         private AbilityCard _card;
+        private Vector3 _startPosition;
+        private Quaternion _startRotation;
 
         [Inject]
         private void Construct(ManageCardInventory inventoryActions)
@@ -34,8 +36,22 @@ namespace Project
             }
 
             _player = player;
+            _startPosition = transform.position;
+            _startRotation = transform.rotation;
             _card = new AbilityCard(_definition);
             _symbol.text = _definition.Symbol;
+        }
+
+        internal void Restore()
+        {
+            if (_card == null)
+            {
+                return;
+            }
+
+            transform.SetPositionAndRotation(_startPosition, _startRotation);
+            _card = new AbilityCard(_definition);
+            gameObject.SetActive(true);
         }
 
         private void OnTriggerEnter(Collider other)

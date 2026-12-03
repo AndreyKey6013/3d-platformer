@@ -69,6 +69,19 @@ namespace Project
             _movePlayer.StartLift();
         }
 
+        internal void Teleport(Vector3 position, Quaternion rotation)
+        {
+            bool controllerEnabled = _controller.enabled;
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            _controller.enabled = controllerEnabled;
+
+            if (controllerEnabled)
+            {
+                _controller.Move(Vector3.zero);
+            }
+        }
+
         private void OnEnable()
         {
             EnableInput();

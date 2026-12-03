@@ -23,6 +23,8 @@ namespace Project
         private InputAction _orbitAction;
         private Vector3 _focusPosition;
         private Vector3 _followVelocity;
+        private float _startYaw;
+        private float _startPitch;
         private float _yaw;
         private float _pitch;
         private bool _cursorCaptured;
@@ -48,17 +50,31 @@ namespace Project
             _orbitAction = playerActions.FindAction("OrbitCamera", throwIfNotFound: true).Clone();
 
             Vector3 angles = transform.eulerAngles;
-            _yaw = angles.y;
-            _pitch = ClampPitch(Mathf.DeltaAngle(0f, angles.x));
-            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            _focusPosition = _target.position + Vector3.up * _targetHeight;
-            Vector3 desiredPosition = _focusPosition - rotation * Vector3.forward * _distance;
-            transform.SetPositionAndRotation(ResolveObstruction(_focusPosition, desiredPosition), rotation);
+            _startYaw = angles.y;
+            _startPitch = ClampPitch(Mathf.DeltaAngle(0f, angles.x));
+            ResetPose();
 
             if (isActiveAndEnabled)
             {
                 EnableInput();
             }
+        }
+
+        internal void ResetPose()
+        {
+            if (_orbitAction == null || _target == null)
+            {
+                return;
+            }
+
+            ReleaseCursor();
+            _yaw = _startYaw;
+            _pitch = _startPitch;
+            _followVelocity = Vector3.zero;
+            _focusPosition = _target.position + Vector3.up * _targetHeight;
+            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            Vector3 desiredPosition = _focusPosition - rotation * Vector3.forward * _distance;
+            transform.SetPositionAndRotation(ResolveObstruction(_focusPosition, desiredPosition), rotation);
         }
 
         private void Update()

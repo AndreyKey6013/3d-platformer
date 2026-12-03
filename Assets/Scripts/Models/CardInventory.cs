@@ -68,5 +68,17 @@ namespace Project
             SelectedIndex = index;
             Changed?.Invoke();
         }
+
+        internal void Clear()
+        {
+            if (_cards.Count == 0)
+            {
+                return;
+            }
+
+            _cards.Clear();
+            SelectedIndex = -1;
+            Changed?.Invoke();
+        }
     }
 }
