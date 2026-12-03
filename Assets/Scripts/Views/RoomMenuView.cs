@@ -24,22 +24,40 @@ namespace Project
         [SerializeField] private Button _playAgainButton;
 
         private InputAction _pauseAction;
+        private FirstPersonCameraView _cameraView;
         private Screen _screen;
         private float _timeScaleBeforePause;
 
-        private void Awake()
+        internal void Initialize(FirstPersonCameraView cameraView)
         {
+            if (_pauseAction != null)
+            {
+                return;
+            }
+
+            if (_inputActions == null || cameraView == null)
+            {
+                Debug.LogError("Assign the input actions and camera before initializing the room menu.", this);
+                enabled = false;
+                return;
+            }
+
+            _cameraView = cameraView;
             _pauseAction = _inputActions.FindAction("UI/Cancel", throwIfNotFound: true).Clone();
+            if (isActiveAndEnabled)
+            {
+                _pauseAction.Enable();
+            }
         }
 
         private void OnEnable()
         {
-            _pauseAction.Enable();
+            _pauseAction?.Enable();
         }
 
         private void Update()
         {
-            if (_pauseAction.WasPressedThisFrame())
+            if (_pauseAction != null && _pauseAction.WasPressedThisFrame())
             {
                 TogglePause();
             }
@@ -112,6 +130,11 @@ namespace Project
             }
 
             _screen = screen;
+            if (_cameraView != null)
+            {
+                _cameraView.SetGameplayActive(screen == Screen.Playing);
+            }
+
             _settingsButton.gameObject.SetActive(screen == Screen.Playing);
             _pauseScreen.SetActive(screen == Screen.Paused);
             _victoryScreen.SetActive(screen == Screen.Victory);

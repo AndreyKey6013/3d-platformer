@@ -18,6 +18,7 @@ namespace Project
         private readonly List<RaycastResult> _pointerHits = new List<RaycastResult>();
         private ManageCardInventory _inventoryActions;
         private CardInventory _inventory;
+        private FirstPersonCameraView _cameraView;
         private InputAction _previousAction;
         private InputAction _nextAction;
         private InputAction _activateAction;
@@ -30,20 +31,21 @@ namespace Project
             _inventoryActions = inventoryActions;
         }
 
-        internal void Initialize()
+        internal void Initialize(FirstPersonCameraView cameraView)
         {
             if (_activateAction != null)
             {
                 return;
             }
 
-            if (_inputActions == null || _cardName == null || _cardSymbol == null || _selection == null)
+            if (_inputActions == null || _cardName == null || _cardSymbol == null || _selection == null || cameraView == null)
             {
-                Debug.LogError("Assign the inventory input actions and text fields in the Inspector.", this);
+                Debug.LogError("Assign the inventory input actions, text fields, and camera before initializing the inventory.", this);
                 enabled = false;
                 return;
             }
 
+            _cameraView = cameraView;
             InputActionMap playerActions = _inputActions.FindActionMap("Player", throwIfNotFound: true);
             _previousAction = playerActions.FindAction("Previous", throwIfNotFound: true).Clone();
             _nextAction = playerActions.FindAction("Next", throwIfNotFound: true).Clone();
@@ -70,7 +72,8 @@ namespace Project
                 _inventoryActions.ChangeSelection(next);
             }
 
-            if (_activateAction.WasPressedThisFrame() && !IsUiActivation())
+            if (_activateAction.WasPressedThisFrame() &&
+                (_activationDevice is not Mouse || _cameraView.IsPointerCaptured) && !IsUiActivation())
             {
                 _inventoryActions.TryActivateSelected();
             }

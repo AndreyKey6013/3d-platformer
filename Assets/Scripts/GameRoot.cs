@@ -9,7 +9,7 @@ namespace Project
     {
         [SerializeField] private PlayerMovementSettings _movementSettings = new PlayerMovementSettings();
         [SerializeField] private PlayerMovementView _playerMovementView;
-        [SerializeField] private ThirdPersonCameraView _cameraView;
+        [SerializeField] private FirstPersonCameraView _cameraView;
         [SerializeField] private CardInventoryView _cardInventoryView;
         [SerializeField] private CardPickupView[] _cardPickups = Array.Empty<CardPickupView>();
         [SerializeField] private RoomResetView _roomResetView;
@@ -54,7 +54,7 @@ namespace Project
 
             _cameraView.Initialize();
             _playerMovementView.Initialize();
-            _cardInventoryView.Initialize();
+            _cardInventoryView.Initialize(_cameraView);
 
             if (_inventoryActions == null)
             {
@@ -74,6 +74,10 @@ namespace Project
             }
 
             _roomResetView.Initialize(_playerMovementView, _cameraView, _cardPickups);
+            if (_roomMenuView != null)
+            {
+                _roomMenuView.Initialize(_cameraView);
+            }
         }
 
         private void OnDestroy()

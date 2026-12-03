@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using Zenject;
 
 namespace Project
@@ -49,6 +50,14 @@ namespace Project
             _moveAction = playerActions.FindAction("Move", throwIfNotFound: true);
             _sprintAction = playerActions.FindAction("Sprint", throwIfNotFound: true);
             _jumpAction = playerActions.FindAction("Jump", throwIfNotFound: true);
+
+            if (_animator != null)
+            {
+                foreach (Renderer renderer in _animator.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                }
+            }
 
             if (isActiveAndEnabled)
             {
@@ -129,12 +138,6 @@ namespace Project
             if ((contacts & CollisionFlags.Above) != 0)
             {
                 _movePlayer.StopAscent();
-            }
-
-            Vector3 heading = Vector3.ProjectOnPlane(velocity, Vector3.up);
-            if (heading.sqrMagnitude > 0.0001f)
-            {
-                transform.rotation = Quaternion.LookRotation(heading);
             }
 
             if (_animator != null)

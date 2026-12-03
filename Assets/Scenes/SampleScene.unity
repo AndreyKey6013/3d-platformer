@@ -178,7 +178,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.05
   far clip plane: 1000
   field of view: 60
   orthographic: 0
@@ -206,13 +206,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.27563736, y: 0, z: 0, w: 0.9612617}
-  m_LocalPosition: {x: 0, y: 5.074394, z: -6.360361}
+  m_LocalRotation: {x: 0.043619387, y: 0, z: 0, w: 0.99904823}
+  m_LocalPosition: {x: 0, y: 1.65, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 32, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 5, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -268,15 +268,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ce975c047e71458dbb2b64fd0a3799d2, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Project.ThirdPersonCameraView
+  m_EditorClassIdentifier: Assembly-CSharp::Project.FirstPersonCameraView
   _target: {fileID: 2065423793}
   _inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  _distance: 7.5
-  _targetHeight: 1.1
-  _followTime: 0.1
+  _eyeHeight: 1.65
   _lookSensitivity: 0.2
-  _minimumPitch: 15
-  _maximumPitch: 65
+  _pitchLimit: 85
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

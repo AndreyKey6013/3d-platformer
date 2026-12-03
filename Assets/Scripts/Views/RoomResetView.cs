@@ -13,7 +13,7 @@ namespace Project
 
         private ResetRoom _resetRoom;
         private PlayerMovementView _player;
-        private ThirdPersonCameraView _cameraView;
+        private FirstPersonCameraView _cameraView;
         private CardPickupView[] _pickups;
         private InputAction _resetAction;
 
@@ -23,7 +23,7 @@ namespace Project
             _resetRoom = resetRoom;
         }
 
-        internal void Initialize(PlayerMovementView player, ThirdPersonCameraView cameraView, CardPickupView[] pickups)
+        internal void Initialize(PlayerMovementView player, FirstPersonCameraView cameraView, CardPickupView[] pickups)
         {
             if (_resetAction != null)
             {
