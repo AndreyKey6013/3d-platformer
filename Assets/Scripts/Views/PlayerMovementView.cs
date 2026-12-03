@@ -15,6 +15,7 @@ namespace Project
         private InputActionAsset _inputInstance;
         private InputAction _moveAction;
         private InputAction _sprintAction;
+        private InputAction _jumpAction;
 
         [Inject]
         private void Construct(MovePlayer movePlayer)
@@ -40,6 +41,7 @@ namespace Project
             InputActionMap playerActions = _inputInstance.FindActionMap("Player", throwIfNotFound: true);
             _moveAction = playerActions.FindAction("Move", throwIfNotFound: true);
             _sprintAction = playerActions.FindAction("Sprint", throwIfNotFound: true);
+            _jumpAction = playerActions.FindAction("Jump", throwIfNotFound: true);
 
             if (isActiveAndEnabled)
             {
@@ -56,6 +58,7 @@ namespace Project
         {
             _moveAction?.Disable();
             _sprintAction?.Disable();
+            _jumpAction?.Disable();
         }
 
         private void OnDestroy()
@@ -69,7 +72,7 @@ namespace Project
         private void Update()
         {
             float deltaTime = Time.deltaTime;
-            if (_moveAction == null || _sprintAction == null || deltaTime <= 0f)
+            if (_moveAction == null || _sprintAction == null || _jumpAction == null || deltaTime <= 0f)
             {
                 return;
             }
@@ -79,9 +82,14 @@ namespace Project
                 _cameraTransform.rotation,
                 _sprintAction.IsPressed(),
                 _controller.isGrounded,
+                _jumpAction.WasPressedThisFrame(),
                 deltaTime);
 
-            _controller.Move(velocity * deltaTime);
+            CollisionFlags contacts = _controller.Move(velocity * deltaTime);
+            if ((contacts & CollisionFlags.Above) != 0)
+            {
+                _movePlayer.StopAscent();
+            }
 
             Vector3 heading = Vector3.ProjectOnPlane(velocity, Vector3.up);
             if (heading.sqrMagnitude > 0.0001f)
@@ -94,6 +102,7 @@ namespace Project
         {
             _moveAction?.Enable();
             _sprintAction?.Enable();
+            _jumpAction?.Enable();
         }
     }
 }

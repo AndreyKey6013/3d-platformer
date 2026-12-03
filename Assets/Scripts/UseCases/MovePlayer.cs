@@ -26,7 +26,7 @@ namespace Project
             _settings = settings;
         }
 
-        public Vector3 Step(Vector2 input, Quaternion cameraRotation, bool sprint, bool grounded, float deltaTime)
+        public Vector3 Step(Vector2 input, Quaternion cameraRotation, bool sprint, bool grounded, bool jumpPressed, float deltaTime)
         {
             if (deltaTime <= 0f)
             {
@@ -44,14 +44,33 @@ namespace Project
             Vector3 direction = Vector3.ClampMagnitude(right * input.x + forward * input.y, 1f);
             float targetSpeed = sprint ? _settings.SprintSpeed : _settings.RunSpeed;
             Vector3 targetVelocity = direction * targetSpeed;
-            float changeRate = targetVelocity.sqrMagnitude < _state.HorizontalVelocity.sqrMagnitude
-                ? _settings.Deceleration
-                : _settings.Acceleration;
-            Vector3 horizontalVelocity = Vector3.MoveTowards(_state.HorizontalVelocity, targetVelocity, changeRate * deltaTime);
-            float verticalSpeed = grounded ? GroundedVerticalSpeed : _state.VerticalSpeed - _settings.Gravity * deltaTime;
+            float changeRate = _settings.AirAcceleration;
+            if (grounded)
+            {
+                changeRate = targetVelocity.sqrMagnitude < _state.HorizontalVelocity.sqrMagnitude
+                    ? _settings.Deceleration
+                    : _settings.Acceleration;
+            }
 
+            Vector3 horizontalVelocity = Vector3.MoveTowards(_state.HorizontalVelocity, targetVelocity, changeRate * deltaTime);
+            if (grounded && !jumpPressed)
+            {
+                _state.SetVelocity(horizontalVelocity, GroundedVerticalSpeed);
+                return horizontalVelocity + Vector3.up * GroundedVerticalSpeed;
+            }
+
+            float initialVerticalSpeed = grounded ? _settings.JumpSpeed : _state.VerticalSpeed;
+            float verticalSpeed = initialVerticalSpeed - _settings.Gravity * deltaTime;
             _state.SetVelocity(horizontalVelocity, verticalSpeed);
-            return horizontalVelocity + Vector3.up * verticalSpeed;
+
+            // The average speed integrates constant gravity over the whole frame.
+            float averageVerticalSpeed = (initialVerticalSpeed + verticalSpeed) * 0.5f;
+            return horizontalVelocity + Vector3.up * averageVerticalSpeed;
+        }
+
+        public void StopAscent()
+        {
+            _state.SetVelocity(_state.HorizontalVelocity, Mathf.Min(0f, _state.VerticalSpeed));
         }
     }
 }

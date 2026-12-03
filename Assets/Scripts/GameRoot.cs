@@ -7,6 +7,7 @@ namespace Project
     {
         [SerializeField] private PlayerMovementSettings _movementSettings = new PlayerMovementSettings();
         [SerializeField] private PlayerMovementView _playerMovementView;
+        [SerializeField] private ThirdPersonCameraView _cameraView;
 
         public override void InstallBindings()
         {
@@ -18,12 +19,13 @@ namespace Project
 
         public void Initialize()
         {
-            if (_playerMovementView == null)
+            if (_playerMovementView == null || _cameraView == null)
             {
-                Debug.LogError("Assign the player movement view in the Inspector.", this);
+                Debug.LogError("Assign the player movement view and third-person camera in the Inspector.", this);
                 return;
             }
 
+            _cameraView.Initialize();
             _playerMovementView.Initialize();
         }
     }

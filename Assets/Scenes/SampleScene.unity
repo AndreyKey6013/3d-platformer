@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -205,13 +206,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.39874908, y: 0, z: 0, w: 0.9170601}
-  m_LocalPosition: {x: 0, y: 22, z: -20}
+  m_LocalRotation: {x: 0.27563736, y: 0, z: 0, w: 0.9612617}
+  m_LocalPosition: {x: 0, y: 5.074394, z: -6.360361}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 32, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,6 +257,26 @@ MonoBehaviour:
     mipBias: 0
     varianceClampScale: 0.9
     contrastAdaptiveSharpening: 0
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce975c047e71458dbb2b64fd0a3799d2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Project.ThirdPersonCameraView
+  _target: {fileID: 2065423793}
+  _inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _distance: 7.5
+  _targetHeight: 1.1
+  _followTime: 0.1
+  _lookSensitivity: 0.2
+  _minimumPitch: 15
+  _maximumPitch: 65
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -458,8 +479,11 @@ MonoBehaviour:
     _sprintMultiplier: 1.6
     _acceleration: 30
     _deceleration: 40
+    _airAcceleration: 14
+    _jumpHeight: 1.5
     _gravity: 20
   _playerMovementView: {fileID: 2065423791}
+  _cameraView: {fileID: 330585548}
 --- !u!114 &1096274987
 MonoBehaviour:
   m_ObjectHideFlags: 0
