@@ -6,6 +6,8 @@ namespace Project
     {
         private readonly CardInventory _inventory;
 
+        public event Action<AbilityCard> CardActivated;
+
         public ManageCardInventory(CardInventory inventory)
         {
             if (inventory == null)
@@ -19,6 +21,18 @@ namespace Project
         public bool TryCollect(AbilityCard card)
         {
             return _inventory.TryAdd(card);
+        }
+
+        public bool TryActivateSelected()
+        {
+            AbilityCard card = _inventory.TakeSelected();
+            if (card == null)
+            {
+                return false;
+            }
+
+            CardActivated?.Invoke(card);
+            return true;
         }
 
         public void ChangeSelection(bool next)

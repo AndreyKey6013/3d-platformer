@@ -16,6 +16,7 @@ namespace Project
         private CardInventory _inventory;
         private InputAction _previousAction;
         private InputAction _nextAction;
+        private InputAction _activateAction;
 
         [Inject]
         private void Construct(CardInventory inventory, ManageCardInventory inventoryActions)
@@ -26,7 +27,7 @@ namespace Project
 
         internal void Initialize()
         {
-            if (_nextAction != null)
+            if (_activateAction != null)
             {
                 return;
             }
@@ -41,6 +42,7 @@ namespace Project
             InputActionMap playerActions = _inputActions.FindActionMap("Player", throwIfNotFound: true);
             _previousAction = playerActions.FindAction("Previous", throwIfNotFound: true).Clone();
             _nextAction = playerActions.FindAction("Next", throwIfNotFound: true).Clone();
+            _activateAction = playerActions.FindAction("Attack", throwIfNotFound: true).Clone();
 
             if (isActiveAndEnabled)
             {
@@ -50,19 +52,22 @@ namespace Project
 
         private void Update()
         {
-            if (_nextAction == null)
+            if (_activateAction == null)
             {
                 return;
             }
 
             bool previous = _previousAction.WasPressedThisFrame();
             bool next = _nextAction.WasPressedThisFrame();
-            if (previous == next)
+            if (previous != next)
             {
-                return;
+                _inventoryActions.ChangeSelection(next);
             }
 
-            _inventoryActions.ChangeSelection(next);
+            if (_activateAction.WasPressedThisFrame())
+            {
+                _inventoryActions.TryActivateSelected();
+            }
         }
 
         private void OnEnable()
@@ -72,7 +77,7 @@ namespace Project
 
         private void OnDisable()
         {
-            if (_nextAction == null)
+            if (_activateAction == null)
             {
                 return;
             }
@@ -80,17 +85,19 @@ namespace Project
             _inventory.Changed -= Refresh;
             _previousAction.Disable();
             _nextAction.Disable();
+            _activateAction.Disable();
         }
 
         private void OnDestroy()
         {
             _previousAction?.Dispose();
             _nextAction?.Dispose();
+            _activateAction?.Dispose();
         }
 
         private void EnableInventory()
         {
-            if (_nextAction == null)
+            if (_activateAction == null)
             {
                 return;
             }
@@ -98,6 +105,7 @@ namespace Project
             _inventory.Changed += Refresh;
             _previousAction.Enable();
             _nextAction.Enable();
+            _activateAction.Enable();
             Refresh();
         }
 

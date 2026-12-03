@@ -4,6 +4,8 @@ namespace Project
 {
     public sealed class AbilityCard
     {
+        private bool _pickedUp;
+
         public AbilityCard(CardDefinition definition)
         {
             if (definition == null)
@@ -15,5 +17,16 @@ namespace Project
         }
 
         public CardDefinition Definition { get; }
+
+        internal bool TryPickUp()
+        {
+            if (_pickedUp)
+            {
+                return false;
+            }
+
+            _pickedUp = true;
+            return true;
+        }
     }
 }

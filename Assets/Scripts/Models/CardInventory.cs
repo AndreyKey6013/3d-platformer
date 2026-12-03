@@ -20,7 +20,7 @@ namespace Project
                 throw new ArgumentNullException(nameof(card));
             }
 
-            if (_cards.Contains(card))
+            if (!card.TryPickUp())
             {
                 return false;
             }
@@ -33,6 +33,24 @@ namespace Project
 
             Changed?.Invoke();
             return true;
+        }
+
+        internal AbilityCard TakeSelected()
+        {
+            AbilityCard card = SelectedCard;
+            if (card == null)
+            {
+                return null;
+            }
+
+            _cards.RemoveAt(SelectedIndex);
+            if (SelectedIndex == _cards.Count)
+            {
+                SelectedIndex = _cards.Count == 0 ? -1 : 0;
+            }
+
+            Changed?.Invoke();
+            return card;
         }
 
         internal void Select(int index)
