@@ -12,6 +12,8 @@ namespace Project
         [SerializeField] private CardInventoryView _cardInventoryView;
         [SerializeField] private CardPickupView[] _cardPickups = Array.Empty<CardPickupView>();
 
+        private ManageCardInventory _inventoryActions;
+
         public override void InstallBindings()
         {
             Container.BindInstance(_movementSettings);
@@ -34,6 +36,12 @@ namespace Project
             _playerMovementView.Initialize();
             _cardInventoryView.Initialize();
 
+            if (_inventoryActions == null)
+            {
+                _inventoryActions = Container.Resolve<ManageCardInventory>();
+                _inventoryActions.CardActivated += ActivateCard;
+            }
+
             foreach (CardPickupView pickup in _cardPickups)
             {
                 if (pickup == null)
@@ -43,6 +51,22 @@ namespace Project
                 }
 
                 pickup.Initialize(_playerMovementView);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_inventoryActions != null)
+            {
+                _inventoryActions.CardActivated -= ActivateCard;
+            }
+        }
+
+        private void ActivateCard(AbilityCard card)
+        {
+            if (card.Definition.Type == CardType.Dash)
+            {
+                _playerMovementView.StartDash();
             }
         }
     }

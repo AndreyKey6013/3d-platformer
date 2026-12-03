@@ -33,15 +33,48 @@ namespace Project
                 return Vector3.zero;
             }
 
-            Vector3 forward = Vector3.ProjectOnPlane(cameraRotation * Vector3.forward, Vector3.up);
-            if (forward.sqrMagnitude < 0.0001f)
+            if (_state.DashTimeRemaining <= 0f)
             {
-                forward = Vector3.Cross(cameraRotation * Vector3.right, Vector3.up);
+                return StepMovement(input, cameraRotation, sprint, grounded, jumpPressed, deltaTime);
             }
 
-            forward.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, forward);
-            Vector3 direction = Vector3.ClampMagnitude(right * input.x + forward * input.y, 1f);
+            float dashTime = _state.SpendDashTime(deltaTime);
+            Vector3 dashVelocity = _state.DashDirection * _settings.DashSpeed;
+            if (grounded)
+            {
+                _state.SetVelocity(_state.HorizontalVelocity, GroundedVerticalSpeed);
+                dashVelocity += Vector3.up * GroundedVerticalSpeed;
+            }
+
+            float movementTime = deltaTime - dashTime;
+            if (movementTime <= 0f)
+            {
+                return dashVelocity;
+            }
+
+            Vector3 movementVelocity = StepMovement(input, cameraRotation, sprint, grounded, false, movementTime);
+            return (dashVelocity * dashTime + movementVelocity * movementTime) / deltaTime;
+        }
+
+        public void StartDash(Vector2 input, Quaternion cameraRotation, Vector3 playerForward)
+        {
+            Vector3 direction = GetMovementDirection(input, cameraRotation);
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                direction = playerForward;
+            }
+
+            _state.BeginDash(direction, _settings.DashDuration);
+        }
+
+        public void StopAscent()
+        {
+            _state.SetVelocity(_state.HorizontalVelocity, Mathf.Min(0f, _state.VerticalSpeed));
+        }
+
+        private Vector3 StepMovement(Vector2 input, Quaternion cameraRotation, bool sprint, bool grounded, bool jumpPressed, float deltaTime)
+        {
+            Vector3 direction = GetMovementDirection(input, cameraRotation);
             float targetSpeed = sprint ? _settings.SprintSpeed : _settings.RunSpeed;
             Vector3 targetVelocity = direction * targetSpeed;
             float changeRate = _settings.AirAcceleration;
@@ -68,9 +101,17 @@ namespace Project
             return horizontalVelocity + Vector3.up * averageVerticalSpeed;
         }
 
-        public void StopAscent()
+        private static Vector3 GetMovementDirection(Vector2 input, Quaternion cameraRotation)
         {
-            _state.SetVelocity(_state.HorizontalVelocity, Mathf.Min(0f, _state.VerticalSpeed));
+            Vector3 forward = Vector3.ProjectOnPlane(cameraRotation * Vector3.forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.0001f)
+            {
+                forward = Vector3.Cross(cameraRotation * Vector3.right, Vector3.up);
+            }
+
+            forward.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            return Vector3.ClampMagnitude(right * input.x + forward * input.y, 1f);
         }
     }
 }

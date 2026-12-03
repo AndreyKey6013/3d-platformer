@@ -13,6 +13,8 @@ namespace Project
         [SerializeField, Min(0f)] private float _airAcceleration = 14f;
         [SerializeField, Min(0f)] private float _jumpHeight = 1.5f;
         [SerializeField, Min(0f)] private float _gravity = 20f;
+        [SerializeField, Min(0.01f)] private float _dashSpeed = 20f;
+        [SerializeField, Min(0.01f)] private float _dashDuration = 0.25f;
 
         public float RunSpeed => _runSpeed;
         public float SprintSpeed => _runSpeed * _sprintMultiplier;
@@ -21,5 +23,7 @@ namespace Project
         public float AirAcceleration => _airAcceleration;
         public float JumpSpeed => Mathf.Sqrt(2f * _gravity * _jumpHeight);
         public float Gravity => _gravity;
+        public float DashSpeed => _dashSpeed;
+        public float DashDuration => _dashDuration;
     }
 }

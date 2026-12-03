@@ -5,6 +5,7 @@ using Zenject;
 
 namespace Project
 {
+    [DefaultExecutionOrder(-5)]
     public sealed class CardInventoryView : MonoBehaviour
     {
         [SerializeField] private InputActionAsset _inputActions;
