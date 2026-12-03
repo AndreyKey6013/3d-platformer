@@ -64,9 +64,14 @@ namespace Project
 
         private void ActivateCard(AbilityCard card)
         {
-            if (card.Definition.Type == CardType.Dash)
+            switch (card.Definition.Type)
             {
-                _playerMovementView.StartDash();
+                case CardType.Dash:
+                    _playerMovementView.StartDash();
+                    break;
+                case CardType.Lift:
+                    _playerMovementView.StartLift();
+                    break;
             }
         }
     }

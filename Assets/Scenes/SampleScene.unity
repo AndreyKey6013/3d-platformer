@@ -484,6 +484,7 @@ MonoBehaviour:
     _gravity: 20
     _dashSpeed: 20
     _dashDuration: 0.25
+    _liftHeight: 2.7
   _playerMovementView: {fileID: 2065423791}
   _cameraView: {fileID: 330585548}
   _cardInventoryView: {fileID: 176339382}

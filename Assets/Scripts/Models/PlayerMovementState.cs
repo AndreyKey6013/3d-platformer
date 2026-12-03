@@ -4,6 +4,8 @@ namespace Project
 {
     public sealed class PlayerMovementState
     {
+        private float? _pendingLiftSpeed;
+
         public Vector3 HorizontalVelocity { get; private set; }
         public float VerticalSpeed { get; private set; }
         public Vector3 DashDirection { get; private set; }
@@ -32,6 +34,24 @@ namespace Project
             float time = Mathf.Min(DashTimeRemaining, deltaTime);
             DashTimeRemaining -= time;
             return time;
+        }
+
+        internal void BeginLift(float speed)
+        {
+            if (speed <= 0f)
+            {
+                return;
+            }
+
+            DashTimeRemaining = 0f;
+            _pendingLiftSpeed = speed;
+        }
+
+        internal float? TakeLiftSpeed()
+        {
+            float? speed = _pendingLiftSpeed;
+            _pendingLiftSpeed = null;
+            return speed;
         }
     }
 }

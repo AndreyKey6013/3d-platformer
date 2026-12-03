@@ -67,6 +67,11 @@ namespace Project
             _state.BeginDash(direction, _settings.DashDuration);
         }
 
+        public void StartLift()
+        {
+            _state.BeginLift(_settings.LiftSpeed);
+        }
+
         public void StopAscent()
         {
             _state.SetVelocity(_state.HorizontalVelocity, Mathf.Min(0f, _state.VerticalSpeed));
@@ -86,13 +91,14 @@ namespace Project
             }
 
             Vector3 horizontalVelocity = Vector3.MoveTowards(_state.HorizontalVelocity, targetVelocity, changeRate * deltaTime);
-            if (grounded && !jumpPressed)
+            float? liftSpeed = _state.TakeLiftSpeed();
+            if (grounded && !jumpPressed && !liftSpeed.HasValue)
             {
                 _state.SetVelocity(horizontalVelocity, GroundedVerticalSpeed);
                 return horizontalVelocity + Vector3.up * GroundedVerticalSpeed;
             }
 
-            float initialVerticalSpeed = grounded ? _settings.JumpSpeed : _state.VerticalSpeed;
+            float initialVerticalSpeed = liftSpeed ?? (grounded ? _settings.JumpSpeed : _state.VerticalSpeed);
             float verticalSpeed = initialVerticalSpeed - _settings.Gravity * deltaTime;
             _state.SetVelocity(horizontalVelocity, verticalSpeed);
 

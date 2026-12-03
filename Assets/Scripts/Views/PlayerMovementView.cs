@@ -59,6 +59,16 @@ namespace Project
             _movePlayer.StartDash(_moveAction.ReadValue<Vector2>(), _cameraTransform.rotation, transform.forward);
         }
 
+        internal void StartLift()
+        {
+            if (_moveAction == null || !isActiveAndEnabled)
+            {
+                return;
+            }
+
+            _movePlayer.StartLift();
+        }
+
         private void OnEnable()
         {
             EnableInput();
