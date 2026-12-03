@@ -41,7 +41,7 @@ namespace Project
             if (_inventoryActions == null)
             {
                 _inventoryActions = Container.Resolve<ManageCardInventory>();
-                _inventoryActions.CardActivated += ActivateCard;
+                _inventoryActions.CardActivated += _playerMovementView.ActivateCard;
             }
 
             foreach (CardPickupView pickup in _cardPickups)
@@ -62,20 +62,7 @@ namespace Project
         {
             if (_inventoryActions != null)
             {
-                _inventoryActions.CardActivated -= ActivateCard;
-            }
-        }
-
-        private void ActivateCard(AbilityCard card)
-        {
-            switch (card.Definition.Type)
-            {
-                case CardType.Dash:
-                    _playerMovementView.StartDash();
-                    break;
-                case CardType.Lift:
-                    _playerMovementView.StartLift();
-                    break;
+                _inventoryActions.CardActivated -= _playerMovementView.ActivateCard;
             }
         }
     }

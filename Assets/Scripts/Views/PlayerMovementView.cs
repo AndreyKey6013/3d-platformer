@@ -49,24 +49,14 @@ namespace Project
             }
         }
 
-        internal void StartDash()
+        internal void ActivateCard(AbilityCard card)
         {
             if (_moveAction == null || !isActiveAndEnabled)
             {
                 return;
             }
 
-            _movePlayer.StartDash(_moveAction.ReadValue<Vector2>(), _cameraTransform.rotation, transform.forward);
-        }
-
-        internal void StartLift()
-        {
-            if (_moveAction == null || !isActiveAndEnabled)
-            {
-                return;
-            }
-
-            _movePlayer.StartLift();
+            _movePlayer.ActivateAbility(card.Definition.Ability, _moveAction.ReadValue<Vector2>(), _cameraTransform.rotation, transform.forward);
         }
 
         internal void Teleport(Vector3 position, Quaternion rotation)

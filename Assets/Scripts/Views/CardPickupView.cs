@@ -28,9 +28,9 @@ namespace Project
                 return;
             }
 
-            if (_definition == null || _symbol == null || player == null)
+            if (_definition == null || _definition.Ability == null || _symbol == null || player == null)
             {
-                Debug.LogError("Assign the card definition, symbol, and player before initializing the pickup.", this);
+                Debug.LogError("Assign a card definition with an ability, a symbol, and the player before initializing the pickup.", this);
                 enabled = false;
                 return;
             }

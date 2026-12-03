@@ -13,6 +13,11 @@ namespace Project
                 throw new ArgumentNullException(nameof(definition));
             }
 
+            if (definition.Ability == null)
+            {
+                throw new ArgumentException("The card definition must reference an ability.", nameof(definition));
+            }
+
             Definition = definition;
         }
 

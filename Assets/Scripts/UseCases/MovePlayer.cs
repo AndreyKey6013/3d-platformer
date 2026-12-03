@@ -5,8 +5,6 @@ namespace Project
 {
     public sealed class MovePlayer
     {
-        private const float GroundedVerticalSpeed = -2f;
-
         private readonly PlayerMovementState _state;
         private readonly PlayerMovementSettings _settings;
 
@@ -33,43 +31,37 @@ namespace Project
                 return Vector3.zero;
             }
 
-            if (_state.DashTimeRemaining <= 0f)
+            IMovementOverride movementOverride = _state.ActiveMovementOverride;
+            if (movementOverride == null)
             {
                 return StepMovement(input, cameraRotation, sprint, grounded, jumpPressed, deltaTime);
             }
 
-            float dashTime = _state.SpendDashTime(deltaTime);
-            Vector3 dashVelocity = _state.DashDirection * _settings.DashSpeed;
-            if (grounded)
+            float overrideTime = movementOverride.Step(_state, grounded, deltaTime, out Vector3 overrideVelocity);
+            if (movementOverride.IsFinished && ReferenceEquals(_state.ActiveMovementOverride, movementOverride))
             {
-                _state.SetVelocity(_state.HorizontalVelocity, GroundedVerticalSpeed);
-                dashVelocity += Vector3.up * GroundedVerticalSpeed;
+                _state.ClearMovementOverride();
             }
 
-            float movementTime = deltaTime - dashTime;
+            float movementTime = deltaTime - overrideTime;
             if (movementTime <= 0f)
             {
-                return dashVelocity;
+                return overrideVelocity;
             }
 
             Vector3 movementVelocity = StepMovement(input, cameraRotation, sprint, grounded, false, movementTime);
-            return (dashVelocity * dashTime + movementVelocity * movementTime) / deltaTime;
+            return (overrideVelocity * overrideTime + movementVelocity * movementTime) / deltaTime;
         }
 
-        public void StartDash(Vector2 input, Quaternion cameraRotation, Vector3 playerForward)
+        public void ActivateAbility(CardAbility ability, Vector2 input, Quaternion cameraRotation, Vector3 playerForward)
         {
-            Vector3 direction = GetMovementDirection(input, cameraRotation);
-            if (direction.sqrMagnitude < 0.0001f)
+            if (ability == null)
             {
-                direction = playerForward;
+                throw new ArgumentNullException(nameof(ability));
             }
 
-            _state.BeginDash(direction, _settings.DashDuration);
-        }
-
-        public void StartLift()
-        {
-            _state.BeginLift(_settings.LiftSpeed);
+            Vector3 direction = GetMovementDirection(input, cameraRotation);
+            ability.Activate(new CardAbility.ActivationContext(_state, direction, playerForward, _settings.Gravity));
         }
 
         public void StopAscent()
@@ -91,14 +83,14 @@ namespace Project
             }
 
             Vector3 horizontalVelocity = Vector3.MoveTowards(_state.HorizontalVelocity, targetVelocity, changeRate * deltaTime);
-            float? liftSpeed = _state.TakeLiftSpeed();
-            if (grounded && !jumpPressed && !liftSpeed.HasValue)
+            float? verticalImpulse = _state.TakeVerticalImpulse();
+            if (grounded && !jumpPressed && !verticalImpulse.HasValue)
             {
-                _state.SetVelocity(horizontalVelocity, GroundedVerticalSpeed);
-                return horizontalVelocity + Vector3.up * GroundedVerticalSpeed;
+                _state.SetVelocity(horizontalVelocity, PlayerMovementState.GroundedVerticalSpeed);
+                return horizontalVelocity + Vector3.up * PlayerMovementState.GroundedVerticalSpeed;
             }
 
-            float initialVerticalSpeed = liftSpeed ?? (grounded ? _settings.JumpSpeed : _state.VerticalSpeed);
+            float initialVerticalSpeed = verticalImpulse ?? (grounded ? _settings.JumpSpeed : _state.VerticalSpeed);
             float verticalSpeed = initialVerticalSpeed - _settings.Gravity * deltaTime;
             _state.SetVelocity(horizontalVelocity, verticalSpeed);
 

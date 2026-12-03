@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0921b20c8ba64bb9ae37d76d922c43dc, type: 3}
   m_Name: Dash
   m_EditorClassIdentifier: Assembly-CSharp::Project.CardDefinition
-  _type: 0
+  _ability: {fileID: 11400000, guid: 84f5569e591e4841baf0a82b8b030217, type: 2}
   _displayName: "\u0420\u044B\u0432\u043E\u043A"
   _symbol: "\u2192"

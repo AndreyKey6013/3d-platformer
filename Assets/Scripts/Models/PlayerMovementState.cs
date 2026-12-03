@@ -1,15 +1,17 @@
+using System;
 using UnityEngine;
 
 namespace Project
 {
     public sealed class PlayerMovementState
     {
-        private float? _pendingLiftSpeed;
+        internal const float GroundedVerticalSpeed = -2f;
+
+        private float? _pendingVerticalImpulse;
 
         public Vector3 HorizontalVelocity { get; private set; }
         public float VerticalSpeed { get; private set; }
-        public Vector3 DashDirection { get; private set; }
-        public float DashTimeRemaining { get; private set; }
+        internal IMovementOverride ActiveMovementOverride { get; private set; }
 
         public void SetVelocity(Vector3 horizontalVelocity, float verticalSpeed)
         {
@@ -17,40 +19,36 @@ namespace Project
             VerticalSpeed = verticalSpeed;
         }
 
-        internal void BeginDash(Vector3 direction, float duration)
+        public void BeginMovementOverride(IMovementOverride movementOverride)
         {
-            Vector3 horizontalDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
-            if (horizontalDirection.sqrMagnitude < 0.0001f || duration <= 0f)
+            if (movementOverride == null)
             {
-                return;
+                throw new ArgumentNullException(nameof(movementOverride));
             }
 
-            DashDirection = horizontalDirection.normalized;
-            DashTimeRemaining = duration;
+            ActiveMovementOverride = movementOverride;
         }
 
-        internal float SpendDashTime(float deltaTime)
+        internal void ClearMovementOverride()
         {
-            float time = Mathf.Min(DashTimeRemaining, deltaTime);
-            DashTimeRemaining -= time;
-            return time;
+            ActiveMovementOverride = null;
         }
 
-        internal void BeginLift(float speed)
+        public void ApplyVerticalImpulse(float speed)
         {
             if (speed <= 0f)
             {
                 return;
             }
 
-            DashTimeRemaining = 0f;
-            _pendingLiftSpeed = speed;
+            ClearMovementOverride();
+            _pendingVerticalImpulse = speed;
         }
 
-        internal float? TakeLiftSpeed()
+        internal float? TakeVerticalImpulse()
         {
-            float? speed = _pendingLiftSpeed;
-            _pendingLiftSpeed = null;
+            float? speed = _pendingVerticalImpulse;
+            _pendingVerticalImpulse = null;
             return speed;
         }
 
@@ -58,9 +56,8 @@ namespace Project
         {
             HorizontalVelocity = Vector3.zero;
             VerticalSpeed = 0f;
-            DashDirection = Vector3.zero;
-            DashTimeRemaining = 0f;
-            _pendingLiftSpeed = null;
+            ClearMovementOverride();
+            _pendingVerticalImpulse = null;
         }
     }
 }
