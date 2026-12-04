@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb8153b788ca4e74ab61e391e0c0c867, type: 3}
   m_Name: LiftAbility
   m_EditorClassIdentifier: Assembly-CSharp::Project.LiftAbility
-  _height: 2.7
+  _height: 5.4

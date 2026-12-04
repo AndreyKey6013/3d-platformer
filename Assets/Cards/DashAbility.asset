@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: DashAbility
   m_EditorClassIdentifier: Assembly-CSharp::Project.DashAbility
   _speed: 20
-  _duration: 0.25
+  _duration: 0.5
