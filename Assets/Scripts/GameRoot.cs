@@ -34,7 +34,8 @@ namespace Project
                     [RoomMenuAction.OpenPause] = new RoomMenuCommand(_roomMenuView.TogglePause),
                     [RoomMenuAction.Continue] = new RoomMenuCommand(_roomMenuView.Resume),
                     [RoomMenuAction.Restart] = new RoomMenuCommand(_roomMenuView.Restart),
-                    [RoomMenuAction.Exit] = new RoomMenuCommand(RoomMenuView.Exit)
+                    [RoomMenuAction.Exit] = new RoomMenuCommand(RoomMenuView.Exit),
+                    [RoomMenuAction.MainMenu] = new RoomMenuCommand(_roomMenuView.ReturnToMainMenu)
                 };
 
                 Container.Bind<RoomMenuCommand>()
@@ -76,7 +77,7 @@ namespace Project
             _roomResetView.Initialize(_playerMovementView, _cameraView, _cardPickups);
             if (_roomMenuView != null)
             {
-                _roomMenuView.Initialize(_cameraView);
+                _roomMenuView.Initialize(_cameraView, _roomResetView);
             }
         }
 

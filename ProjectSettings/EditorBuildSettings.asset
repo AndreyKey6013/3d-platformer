@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: e35ac704fef6456a8827b2463f0d5169
+  - enabled: 1
+    path: Assets/Scenes/ServiceBridge.unity
+    guid: e6219d36197e1f442b71596e10a21126
+  - enabled: 1
+    path: Assets/Scenes/LiftShaft.unity
+    guid: 74768c8b28262084ba978877b5e6188e
+  - enabled: 1
     path: Assets/Scenes/RelayChamber.unity
     guid: d23e70ea1b009ba40bb9bba9e70ea465
   - enabled: 0

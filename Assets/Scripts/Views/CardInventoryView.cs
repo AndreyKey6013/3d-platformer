@@ -14,6 +14,15 @@ namespace Project
         [SerializeField] private Text _cardName;
         [SerializeField] private Text _cardSymbol;
         [SerializeField] private Text _selection;
+        [SerializeField] private Image _cardIcon;
+        [SerializeField] private Image _accent;
+        [SerializeField] private Color _emptyAccent = new Color32(138, 157, 163, 255);
+        [SerializeField] private string _emptyCardName = "Нет карт";
+        [SerializeField] private string _emptyCardSymbol = "–";
+        [SerializeField] private GameObject _activateHint;
+        [SerializeField] private GameObject _cycleHints;
+        [SerializeField] private AudioSource _uiAudio;
+        [SerializeField] private AudioClip _selectionClick;
 
         private readonly List<RaycastResult> _pointerHits = new List<RaycastResult>();
         private ManageCardInventory _inventoryActions;
@@ -69,7 +78,12 @@ namespace Project
             bool next = _nextAction.WasPressedThisFrame();
             if (previous != next)
             {
+                int selectedIndex = _inventory.SelectedIndex;
                 _inventoryActions.ChangeSelection(next);
+                if (_inventory.SelectedIndex != selectedIndex && _uiAudio != null && _selectionClick != null)
+                {
+                    _uiAudio.PlayOneShot(_selectionClick);
+                }
             }
 
             if (_activateAction.WasPressedThisFrame() &&
@@ -147,19 +161,48 @@ namespace Project
 
         private void Refresh()
         {
-            AbilityCard card = _inventory.SelectedCard;
-            if (card == null)
+            CardDefinition card = _inventory.SelectedCard?.Definition;
+            _cardName.text = card != null ? card.DisplayName : _emptyCardName;
+            _cardSymbol.text = card != null ? card.Symbol : (_cardIcon != null ? _emptyCardSymbol : string.Empty);
+
+            if (_cardIcon != null)
             {
-                _cardName.text = "Нет карт";
-                _cardSymbol.text = string.Empty;
-                _selection.text = string.Empty;
-                return;
+                _cardIcon.sprite = card != null ? card.Icon : null;
+                _cardIcon.enabled = _cardIcon.sprite != null;
+                _cardSymbol.enabled = !_cardIcon.enabled;
+                if (card != null)
+                {
+                    _cardIcon.color = card.Accent;
+                    _cardSymbol.color = card.Accent;
+                }
             }
 
-            _cardName.text = card.Definition.DisplayName;
-            _cardSymbol.text = card.Definition.Symbol;
-            string position = $"{_inventory.SelectedIndex + 1} из {_inventory.Count}";
-            _selection.text = _inventory.Count > 1 ? $"Q    {position}    E" : position;
+            if (_accent != null)
+            {
+                _accent.color = card != null ? card.Accent : _emptyAccent;
+                if (card == null)
+                {
+                    _cardSymbol.color = _emptyAccent;
+                }
+            }
+
+            if (_activateHint != null)
+            {
+                _activateHint.SetActive(card != null);
+            }
+
+            int count = _inventory.Count;
+            string position = card != null ? $"{_inventory.SelectedIndex + 1} из {count}" : string.Empty;
+            if (_cycleHints != null)
+            {
+                _cycleHints.SetActive(count > 1);
+                _selection.gameObject.SetActive(count > 1);
+                _selection.text = count > 1 ? position : string.Empty;
+            }
+            else
+            {
+                _selection.text = count > 1 ? $"Q    {position}    E" : position;
+            }
         }
     }
 }

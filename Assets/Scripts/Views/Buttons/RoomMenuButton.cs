@@ -7,7 +7,8 @@ namespace Project
         OpenPause,
         Continue,
         Restart,
-        Exit
+        Exit,
+        MainMenu
     }
 
     public sealed class RoomMenuButton : GameButton<RoomMenuCommand>

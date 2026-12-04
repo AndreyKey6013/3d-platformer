@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -9,14 +10,17 @@ namespace Project
         private const string Unbound = "—";
         private static readonly InputBinding Desktop = InputBinding.MaskByGroup("Keyboard&Mouse");
 
+        [Serializable]
+        private struct Prompt
+        {
+            public string ActionPath;
+            public Text Label;
+            public Image RightMouseGlyph;
+        }
+
         [SerializeField] private InputActionAsset _inputActions;
         [SerializeField] private Text _movement;
-        [SerializeField] private Text _jump;
-        [SerializeField] private Text _sprint;
-        [SerializeField] private Text _activateCard;
-        [SerializeField] private Text _switchCard;
-        [SerializeField] private Text _reset;
-        [SerializeField] private Text _cursor;
+        [SerializeField] private Prompt[] _prompts = Array.Empty<Prompt>();
 
         private void OnEnable()
         {
@@ -39,20 +43,22 @@ namespace Project
 
         private void Refresh()
         {
-            InputActionMap player = _inputActions.FindActionMap("Player", throwIfNotFound: true);
-            InputAction move = player.FindAction("Move", throwIfNotFound: true);
-            string movement = $"{BindingLabel(move, "up")} {BindingLabel(move, "left")} " +
-                              $"{BindingLabel(move, "down")} {BindingLabel(move, "right")}";
-            string previous = BindingLabel(player.FindAction("Previous", throwIfNotFound: true));
-            string next = BindingLabel(player.FindAction("Next", throwIfNotFound: true));
+            if (_movement != null)
+            {
+                InputAction move = _inputActions.FindAction("Player/Move", throwIfNotFound: true);
+                _movement.text = $"{BindingLabel(move, "up")} {BindingLabel(move, "left")} " +
+                                 $"{BindingLabel(move, "down")} {BindingLabel(move, "right")}";
+            }
 
-            SetHint(_movement, movement, "Ходьба");
-            SetHint(_jump, BindingLabel(player.FindAction("Jump", throwIfNotFound: true)), "Прыжок");
-            SetHint(_sprint, BindingLabel(player.FindAction("Sprint", throwIfNotFound: true)), "Ускорение");
-            SetHint(_activateCard, BindingLabel(player.FindAction("Attack", throwIfNotFound: true)), "Активировать карту");
-            SetHint(_switchCard, $"{previous} / {next}", "Сменить карту");
-            SetHint(_reset, BindingLabel(player.FindAction("ResetRoom", throwIfNotFound: true)), "Начать заново");
-            SetHint(_cursor, BindingLabel(player.FindAction("ToggleCursor", throwIfNotFound: true)), "Курсор");
+            foreach (Prompt prompt in _prompts)
+            {
+                string label = BindingLabel(_inputActions.FindAction(prompt.ActionPath, throwIfNotFound: true));
+                prompt.Label.text = label;
+                if (prompt.RightMouseGlyph != null)
+                {
+                    prompt.RightMouseGlyph.enabled = label == "ПКМ";
+                }
+            }
         }
 
         private static string BindingLabel(InputAction action, string partName = null)
@@ -66,25 +72,28 @@ namespace Project
                     continue;
                 }
 
+                // The shared Cancel usage includes Escape on the desktop keyboard.
+                if (binding.effectivePath == "*/{Cancel}")
+                {
+                    return "Esc";
+                }
+
                 string display = binding.ToDisplayString(out string device, out string control);
                 return (device, control) switch
                 {
                     ("Mouse", "leftButton") => "ЛКМ",
                     ("Mouse", "rightButton") => "ПКМ",
                     ("Mouse", "middleButton") => "СКМ",
+                    ("Mouse" or "Pointer", "delta") => "Мышь",
                     ("Keyboard", "space") => "Пробел",
                     ("Keyboard", "leftShift") => "Shift",
                     ("Keyboard", "rightShift") => "Правый Shift",
+                    ("Keyboard", "escape") => "Esc",
                     _ => display
                 };
             }
 
             return Unbound;
-        }
-
-        private static void SetHint(Text text, string keys, string action)
-        {
-            text.text = $"<size=22><b>{keys}</b></size>\n<color=#B9C9D6>{action}</color>";
         }
     }
 }

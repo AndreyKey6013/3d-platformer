@@ -17,6 +17,8 @@ namespace Project
         private CardPickupView[] _pickups;
         private InputAction _resetAction;
 
+        internal bool WasResetPressedThisFrame => _resetAction?.WasPressedThisFrame() == true;
+
         [Inject]
         private void Construct(ResetRoom resetRoom)
         {
@@ -63,7 +65,7 @@ namespace Project
                 return;
             }
 
-            if (_resetAction.WasPressedThisFrame() || _player.transform.position.y < _fallHeight)
+            if (WasResetPressedThisFrame || _player.transform.position.y < _fallHeight)
             {
                 RestoreRoom();
             }
