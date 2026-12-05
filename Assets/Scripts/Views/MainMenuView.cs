@@ -14,6 +14,7 @@ namespace Project
         [SerializeField] private Button _playButton;
         [SerializeField] private Button _controlsButton;
         [SerializeField] private Button _backButton;
+        [SerializeField] private GameObject _quitButton;
 
         private InputAction _cancelAction;
         private bool _loading;
@@ -29,6 +30,11 @@ namespace Project
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            WebGLInput.captureAllKeyboardInput = false;
+            WebGLInput.stickyCursorLock = false;
+            _quitButton.SetActive(false);
+#endif
             _playButton.Select();
         }
 

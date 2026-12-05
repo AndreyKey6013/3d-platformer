@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Релейный спуск</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Релейный спуск</h1>
+      <button type="button" id="fullscreen" disabled>На весь экран</button>
+    </header>
+
+    <div class="player" id="player">
+      <canvas id="game" tabindex="0" aria-label="Игра «Релейный спуск»"></canvas>
+      <div class="loading" id="loading">
+        <label for="progress" id="message" role="status">Загрузка игры…</label>
+        <progress id="progress" max="1" value="0"></progress>
+      </div>
+    </div>
+
+    <p class="controls"><kbd>ЛКМ</kbd> Захватить мышь <span aria-hidden="true">·</span> <kbd>P</kbd> Пауза</p>
+  </main>
+
+  <script>
+    const player = document.querySelector("#player");
+    const canvas = document.querySelector("#game");
+    const loading = document.querySelector("#loading");
+    const progress = document.querySelector("#progress");
+    const message = document.querySelector("#message");
+    const fullscreen = document.querySelector("#fullscreen");
+    const buildUrl = "Build/";
+
+    function showError(error) {
+      console.error(error);
+      loading.hidden = false;
+      progress.hidden = true;
+      message.textContent = "Не удалось запустить игру. Обновите страницу, чтобы повторить.";
+    }
+
+    canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+    fullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement === player) {
+          await document.exitFullscreen();
+        } else {
+          await player.requestFullscreen();
+        }
+      } catch (error) {
+        console.warn(error);
+      }
+      canvas.focus({ preventScroll: true });
+    });
+
+    const loader = document.createElement("script");
+    loader.src = buildUrl + {{{ JSON.stringify(LOADER_FILENAME) }}};
+    loader.addEventListener("error", showError);
+    loader.addEventListener("load", async () => {
+      try {
+        await createUnityInstance(canvas, {
+          dataUrl: buildUrl + {{{ JSON.stringify(DATA_FILENAME) }}},
+          frameworkUrl: buildUrl + {{{ JSON.stringify(FRAMEWORK_FILENAME) }}},
+          codeUrl: buildUrl + {{{ JSON.stringify(CODE_FILENAME) }}},
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+          devicePixelRatio: Math.min(window.devicePixelRatio, 1.5)
+        }, value => progress.value = value);
+        loading.hidden = true;
+        fullscreen.disabled = !document.fullscreenEnabled;
+        canvas.focus({ preventScroll: true });
+      } catch (error) {
+        showError(error);
+      }
+    });
+    document.body.append(loader);
+  </script>
+</body>
+</html>

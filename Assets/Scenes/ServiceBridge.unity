@@ -9298,9 +9298,9 @@ TextMesh:
   m_Alignment: 1
   m_TabSize: 4
   m_FontSize: 64
-  m_FontStyle: 1
+  m_FontStyle: 0
   m_RichText: 1
-  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Font: {fileID: 12800000, guid: f8fd91c965675d849bfd3f46e39ed85d, type: 3}
   m_Color:
     serializedVersion: 2
     rgba: 4294967295

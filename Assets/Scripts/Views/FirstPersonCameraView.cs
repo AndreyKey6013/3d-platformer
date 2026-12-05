@@ -23,7 +23,19 @@ namespace Project
         private bool _hasFocus;
         private bool _nativeLockConfirmed;
 
-        internal bool IsPointerCaptured => isActiveAndEnabled && _gameplayActive && _hasFocus && _wantsCursorLocked;
+        private bool CanCapturePointer => isActiveAndEnabled && _gameplayActive && _hasFocus && _wantsCursorLocked;
+
+        internal bool IsPointerCaptured
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return CanCapturePointer && Cursor.lockState == CursorLockMode.Locked;
+#else
+                return CanCapturePointer;
+#endif
+            }
+        }
 
         internal void Initialize()
         {
@@ -87,12 +99,23 @@ namespace Project
                 UpdateCursor();
             }
 
+            _nativeLockConfirmed = CanCapturePointer && Cursor.lockState == CursorLockMode.Locked;
+
             if (_toggleCursorAction.WasPressedThisFrame())
             {
                 _wantsCursorLocked = !IsPointerCaptured;
                 UpdateCursor();
                 return;
             }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (!IsPointerCaptured && Mouse.current?.leftButton.wasPressedThisFrame == true &&
+                UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() != true)
+            {
+                _wantsCursorLocked = true;
+                UpdateCursor();
+            }
+#endif
 
             if (!IsPointerCaptured || _target == null)
             {
@@ -175,10 +198,14 @@ namespace Project
 
         private void UpdateCursor()
         {
-            bool locked = IsPointerCaptured;
+            bool locked = CanCapturePointer;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
             _nativeLockConfirmed = locked && Cursor.lockState == CursorLockMode.Locked;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Cursor.visible = true;
+#else
+            Cursor.visible = !locked;
+#endif
         }
     }
 }

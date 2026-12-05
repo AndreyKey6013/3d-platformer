@@ -127,6 +127,7 @@ MonoBehaviour:
   _playButton: {fileID: 100192}
   _controlsButton: {fileID: 100204}
   _backButton: {fileID: 100219}
+  _quitButton: {fileID: 100187}
 --- !u!114 &100233
 MonoBehaviour:
   m_ObjectHideFlags: 0

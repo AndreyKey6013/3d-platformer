@@ -75,7 +75,12 @@ namespace Project
                 // The shared Cancel usage includes Escape on the desktop keyboard.
                 if (binding.effectivePath == "*/{Cancel}")
                 {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    // The browser can consume Escape when it releases pointer lock.
+                    continue;
+#else
                     return "Esc";
+#endif
                 }
 
                 string display = binding.ToDisplayString(out string device, out string control);
