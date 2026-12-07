@@ -1,3 +1,6 @@
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,23 +22,22 @@ namespace Project
         private float _yaw;
         private float _pitch;
         private bool _gameplayActive = true;
-        private bool _wantsCursorLocked = true;
         private bool _hasFocus;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")]
+        private static extern void Relay_SetPointerCaptureEnabled(int enabled);
+
+        [DllImport("__Internal")]
+        private static extern int Relay_IsPointerCaptured();
+
+        internal bool IsPointerCaptured => isActiveAndEnabled && _gameplayActive && _hasFocus && Relay_IsPointerCaptured() != 0;
+#else
+        private bool _wantsCursorLocked = true;
         private bool _nativeLockConfirmed;
 
-        private bool CanCapturePointer => isActiveAndEnabled && _gameplayActive && _hasFocus && _wantsCursorLocked;
-
-        internal bool IsPointerCaptured
-        {
-            get
-            {
-#if UNITY_WEBGL && !UNITY_EDITOR
-                return CanCapturePointer && Cursor.lockState == CursorLockMode.Locked;
-#else
-                return CanCapturePointer;
+        internal bool IsPointerCaptured => isActiveAndEnabled && _gameplayActive && _hasFocus && _wantsCursorLocked;
 #endif
-            }
-        }
 
         internal void Initialize()
         {
@@ -82,7 +84,9 @@ namespace Project
         internal void SetGameplayActive(bool active)
         {
             _gameplayActive = active;
+#if !UNITY_WEBGL || UNITY_EDITOR
             _wantsCursorLocked = active;
+#endif
             UpdateCursor();
         }
 
@@ -93,13 +97,14 @@ namespace Project
                 return;
             }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (_nativeLockConfirmed && Cursor.lockState != CursorLockMode.Locked)
             {
                 _wantsCursorLocked = false;
                 UpdateCursor();
             }
 
-            _nativeLockConfirmed = CanCapturePointer && Cursor.lockState == CursorLockMode.Locked;
+            _nativeLockConfirmed = IsPointerCaptured && Cursor.lockState == CursorLockMode.Locked;
 
             if (_toggleCursorAction.WasPressedThisFrame())
             {
@@ -108,13 +113,6 @@ namespace Project
                 return;
             }
 
-#if UNITY_WEBGL && !UNITY_EDITOR
-            if (!IsPointerCaptured && Mouse.current?.leftButton.wasPressedThisFrame == true &&
-                UnityEngine.EventSystems.EventSystem.current?.IsPointerOverGameObject() != true)
-            {
-                _wantsCursorLocked = true;
-                UpdateCursor();
-            }
 #endif
 
             if (!IsPointerCaptured || _target == null)
@@ -198,12 +196,12 @@ namespace Project
 
         private void UpdateCursor()
         {
-            bool locked = CanCapturePointer;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Relay_SetPointerCaptureEnabled(isActiveAndEnabled && _gameplayActive ? 1 : 0);
+#else
+            bool locked = IsPointerCaptured;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             _nativeLockConfirmed = locked && Cursor.lockState == CursorLockMode.Locked;
-#if UNITY_WEBGL && !UNITY_EDITOR
-            Cursor.visible = true;
-#else
             Cursor.visible = !locked;
 #endif
         }

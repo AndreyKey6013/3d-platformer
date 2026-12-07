@@ -32,6 +32,8 @@
     const message = document.querySelector("#message");
     const fullscreen = document.querySelector("#fullscreen");
     const buildUrl = "Build/";
+    let captureEnabled = false;
+    let capturePending = false;
 
     function showError(error) {
       console.error(error);
@@ -42,6 +44,52 @@
 
     canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
     canvas.addEventListener("contextmenu", event => event.preventDefault());
+    canvas.addEventListener("relaycapturemode", event => {
+      captureEnabled = event.detail;
+      if (!captureEnabled && document.pointerLockElement === canvas) {
+        document.exitPointerLock();
+      }
+    });
+
+    function requestCapture() {
+      if (!captureEnabled || capturePending || document.pointerLockElement === canvas) {
+        return;
+      }
+
+      capturePending = true;
+      try {
+        const request = canvas.requestPointerLock();
+        request?.catch(() => { capturePending = false; });
+      } catch {
+        capturePending = false;
+      }
+    }
+
+    document.addEventListener("pointerlockchange", () => {
+      capturePending = false;
+      if (!captureEnabled && document.pointerLockElement === canvas) {
+        document.exitPointerLock();
+      }
+    });
+    document.addEventListener("pointerlockerror", () => { capturePending = false; });
+    canvas.addEventListener("click", requestCapture);
+    canvas.addEventListener("keydown", event => {
+      if (!captureEnabled || event.code !== "Tab") {
+        return;
+      }
+
+      event.preventDefault();
+      if (event.repeat) {
+        return;
+      }
+
+      if (document.pointerLockElement === canvas) {
+        document.exitPointerLock();
+      } else {
+        requestCapture();
+      }
+    });
+
     fullscreen.addEventListener("click", async () => {
       try {
         if (document.fullscreenElement === player) {
